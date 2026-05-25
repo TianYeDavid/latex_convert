@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280">
+  <title>Word LaTeX Formula Skill</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17202b;
+      --muted: #5d6876;
+      --paper: #f7f9fb;
+      --panel: #ffffff;
+      --line: #dce3eb;
+      --soft: #eef4f8;
+      --blue: #1f5fbf;
+      --teal: #087f7a;
+      --gold: #a76b00;
+      --red: #b23b2d;
+      --navy: #0f1724;
+      --radius: 8px;
+      --shadow: 0 18px 46px rgba(23, 32, 43, .13);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 1180px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.55;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    .page {
+      width: 1180px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      color: #fff;
+      background:
+        radial-gradient(circle at 78% 18%, rgba(46, 124, 246, .28), transparent 28%),
+        linear-gradient(135deg, #0d1522 0%, #142235 54%, #102b2b 100%);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .16;
+      background-image:
+        linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .nav {
+      position: relative;
+      z-index: 1;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: rgba(255, 255, 255, .78);
+    }
+
+    .brand {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .mark {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: #fff;
+      color: #173a72;
+      font-weight: 900;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, .22);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    .hero-main {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 430px;
+      gap: 58px;
+      align-items: center;
+      min-height: 510px;
+      padding: 42px 0 66px;
+    }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      color: #8de4d9;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      font-size: 64px;
+      line-height: .98;
+      letter-spacing: 0;
+    }
+
+    .hero-copy {
+      max-width: 710px;
+      margin: 24px 0 0;
+      color: rgba(255, 255, 255, .86);
+      font-size: 20px;
+    }
+
+    .hero-actions {
+      margin-top: 30px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .button {
+      min-height: 42px;
+      padding: 9px 18px;
+      border-radius: var(--radius);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 850;
+      border: 1px solid rgba(255, 255, 255, .26);
+      background: #fff;
+      color: #142033;
+    }
+
+    .button.secondary {
+      color: #fff;
+      background: rgba(255, 255, 255, .12);
+      backdrop-filter: blur(10px);
+    }
+
+    .formula-board {
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.09);
+      box-shadow: 0 22px 60px rgba(0,0,0,.28);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+
+    .board-top {
+      height: 42px;
+      padding: 0 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,.16);
+      color: rgba(255,255,255,.74);
+      font-size: 13px;
+    }
+
+    .dots {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.4);
+    }
+
+    .board-body {
+      padding: 18px;
+    }
+
+    .formula-line {
+      padding: 12px 13px;
+      margin-bottom: 10px;
+      border-radius: 7px;
+      background: rgba(255,255,255,.1);
+      color: rgba(255,255,255,.88);
+      font-size: 14px;
+    }
+
+    .formula-line strong {
+      color: #9ee6da;
+      margin-right: 8px;
+    }
+
+    .arrow {
+      height: 38px;
+      display: grid;
+      place-items: center;
+      color: #9ee6da;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .omml-box {
+      padding: 18px;
+      border-radius: 7px;
+      background: #fff;
+      color: #17202b;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.2);
+    }
+
+    .omml-box .math {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 26px;
+      line-height: 1.25;
+    }
+
+    .omml-box .tag {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    section {
+      padding: 54px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 40px;
+      margin-bottom: 26px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 36px;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 640px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      min-width: 0;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 1px 0 rgba(23, 32, 43, .03);
+    }
+
+    .card.soft {
+      background: var(--soft);
+    }
+
+    .card h3 {
+      margin: 0 0 9px;
+      font-size: 19px;
+      line-height: 1.25;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .icon {
+      width: 36px;
+      height: 36px;
+      margin-bottom: 14px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--blue);
+      font-weight: 900;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .step {
+      min-height: 170px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      position: relative;
+    }
+
+    .step::after {
+      content: "";
+      position: absolute;
+      right: -11px;
+      top: 50%;
+      width: 11px;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .step:last-child::after { display: none; }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--navy);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .step h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .step p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .principle {
+      border-left: 5px solid var(--blue);
+    }
+
+    .principle:nth-child(2) { border-left-color: var(--teal); }
+    .principle:nth-child(3) { border-left-color: var(--gold); }
+    .principle:nth-child(4) { border-left-color: var(--red); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      color: #354151;
+      background: #f0f4f8;
+      font-weight: 900;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+    td:first-child { color: var(--ink); font-weight: 850; white-space: nowrap; }
+    td { color: var(--muted); }
+
+    .code-panel {
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: #101820;
+      box-shadow: var(--shadow);
+    }
+
+    .code-title {
+      height: 40px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: rgba(255,255,255,.74);
+      background: #0c121b;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    pre {
+      margin: 0;
+      padding: 17px;
+      color: #dcecff;
+      font-size: 13px;
+      line-height: 1.55;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    .settings {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+    }
+
+    .score-box {
+      min-height: 100%;
+      padding: 24px;
+      border-radius: var(--radius);
+      color: #fff;
+      background: linear-gradient(145deg, #13233a, #0e3a3a);
+      box-shadow: var(--shadow);
+    }
+
+    .score-box h3 {
+      margin: 0 0 12px;
+      font-size: 24px;
+    }
+
+    .score-box p {
+      margin: 0;
+      color: rgba(255,255,255,.78);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .chip {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      color: rgba(255,255,255,.86);
+      font-size: 13px;
+      border: 1px solid rgba(255,255,255,.16);
+    }
+
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .roadmap .card {
+      min-height: 154px;
+      padding-top: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .roadmap .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--blue);
+    }
+
+    .roadmap .card:nth-child(2)::before { background: var(--teal); }
+    .roadmap .card:nth-child(3)::before { background: var(--gold); }
+    .roadmap .card:nth-child(4)::before { background: #6d56b8; }
+    .roadmap .card:nth-child(5)::before { background: #475569; }
+
+    .footer {
+      padding: 26px 0 30px;
+      color: rgba(255,255,255,.7);
+      background: #111827;
+      font-size: 14px;
+    }
+
+    .footer .page {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="page">
+      <nav class="nav" aria-label="主导航">
+        <div class="brand"><span class="mark">∑</span><span>Word LaTeX Formula Skill</span></div>
+        <div class="nav-links">
+          <a href="#principles">核心原理</a>
+          <a href="#workflow">工作流程</a>
+          <a href="#commands">调用方式</a>
+          <a href="#roadmap">未来计划</a>
+        </div>
+      </nav>
+
+      <div class="hero-main">
+        <div>
+          <p class="eyebrow">OOXML-first · Editable OMML · Agent-ready</p>
+          <h1>把 Word 手写公式转换为可编辑原生公式</h1>
+          <p class="hero-copy">
+            面向学术写作场景，识别 `.doc`、`.docx`、`.wps` 文档中的线性公式文本，将其转换为 Word 支持的可编辑 OMML 公式，同时尽量维持原文排版、样式、脚注、表格与参考文献区域稳定。
+          </p>
+          <div class="hero-actions">
+            <a class="button" href="#commands">查看本地命令</a>
+            <a class="button secondary" href="#principles">了解处理原理</a>
+          </div>
+        </div>
+
+        <div class="formula-board" aria-label="转换示意">
+          <div class="board-top">
+            <span class="dots"><span></span><span></span><span></span></span>
+            <span>Candidate → OMML</span>
+          </div>
+          <div class="board-body">
+            <div class="formula-line"><strong>F00031</strong>(P_A-MC_i)/P_A=s_i/ε_A</div>
+            <div class="formula-line"><strong>F00057</strong>P_{C,t}C_{m,t}+B_{m,t+1}+Q_tK_{m,t+1}=...</div>
+            <div class="formula-line"><strong>F00112</strong>π_t=βE_tπ_{t+1}+κx_t</div>
+            <div class="arrow">↓</div>
+            <div class="omml-box">
+              <div class="math">P<sub>A</sub> - MC<sub>i</sub><br>──────────── = s<sub>i</sub> / ε<sub>A</sub></div>
+              <div class="tag">回填为 Word 原生公式对象，而不是图片或截图</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="principles">
+      <div class="page">
+        <div class="section-head">
+          <h2>核心原理</h2>
+          <p class="lead">这套 skill 的关键不是“把字符串替换成好看的公式”，而是把 Word 文档视为结构化 OOXML，在最小可控范围内完成识别、决策和回填。</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card soft">
+            <div class="icon">1</div>
+            <h3>先建立候选映射</h3>
+            <p>遍历正文、页眉页脚、脚注尾注等文本节点，提取疑似公式并分配稳定 ID。原文可生成占位符文档，便于审计与回填定位。</p>
+          </article>
+          <article class="card soft">
+            <div class="icon">2</div>
+            <h3>再判断是否转换</h3>
+            <p>规则引擎根据上下标、希腊字母、运算符、关系符、上下文和位置区域打分；必要时可接入 OpenAI-compatible API 复核。</p>
+          </article>
+          <article class="card soft">
+            <div class="icon">3</div>
+            <h3>最后最小回填</h3>
+            <p>只替换命中的候选文本片段，生成 Word 原生 OMML 节点。未转换候选按原文本回填，降低格式、页码和样式漂移概率。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow">
+      <div class="page">
+        <div class="section-head">
+          <h2>处理步骤</h2>
+          <p class="lead">默认推荐扫描、审计、决策、应用四段式；低风险文档也可以直接一键转换。</p>
+        </div>
+
+        <div class="pipeline">
+          <article class="step">
+            <div class="step-num">1</div>
+            <h3>格式准备</h3>
+            <p>`.doc/.wps` 优先调用本地 Word 转为 `.docx`；失败时回退 LibreOffice。</p>
+          </article>
+          <article class="step">
+            <div class="step-num">2</div>
+            <h3>run 合并</h3>
+            <p>仅合并相邻且格式完全相同的文本 run，修复 Word 把公式拆碎的问题。</p>
+          </article>
+          <article class="step">
+            <div class="step-num">3</div>
+            <h3>候选提取</h3>
+            <p>导出 `candidates.json`、审计 Word 和占位符 Word，保留上下文和映射。</p>
+          </article>
+          <article class="step">
+            <div class="step-num">4</div>
+            <h3>规则 / AI 决策</h3>
+            <p>自动转换高置信公式，保留低置信或容易误判的段落进入 review。</p>
+          </article>
+          <article class="step">
+            <div class="step-num">5</div>
+            <h3>OMML 回填</h3>
+            <p>在原文位置写入 Word 可编辑公式，输出转换文档和应用报告。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="io">
+      <div class="page">
+        <div class="section-head">
+          <h2>输入、输出与参数</h2>
+          <p class="lead">面向本地批处理和 Agent 调用设计，所有中间产物都可审计、可复现。</p>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>项目</th>
+              <th>说明</th>
+              <th>典型值</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>输入文件</td>
+              <td>源 Word 文档，支持 `.doc`、`.docx`、`.wps`。</td>
+              <td><code>example_files/example.docx</code></td>
+            </tr>
+            <tr>
+              <td>输出文件</td>
+              <td>转换后的 `.docx`，包含可编辑 Word 原生公式。</td>
+              <td><code>artifacts/run/converted.docx</code></td>
+            </tr>
+            <tr>
+              <td>中间产物</td>
+              <td>候选 JSON、审计文档、占位符文档、应用报告。</td>
+              <td><code>candidates.json</code>、<code>placeholders.docx</code></td>
+            </tr>
+            <tr>
+              <td>严格度</td>
+              <td>控制误转与漏转的平衡。推荐先用默认值，论文定稿前使用审计模式。</td>
+              <td><code>--mode balanced</code></td>
+            </tr>
+            <tr>
+              <td>AI 复核</td>
+              <td>可选。提供 API Key、base_url、model 后，对候选公式分批复核；默认 batch 为 10、workers 为 5。</td>
+              <td><code>--provider ai</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="commands">
+      <div class="page">
+        <div class="section-head">
+          <h2>本地与 Agent 调用</h2>
+          <p class="lead">本地命令适合批量处理；Agent 只需要知道 skill 名称、输入路径、输出目录和是否启用 AI 复核。</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="code-panel">
+            <div class="code-title"><span>本地一键转换</span><span>CLI</span></div>
+            <pre><code>python3 -m latex_convert.cli convert \
+  example_files/example.docx \
+  -o artifacts/demo/converted.docx \
+  --work-dir artifacts/demo \
+  --mode balanced</code></pre>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-title"><span>稳健审计流程</span><span>Scan / Decide / Apply</span></div>
+            <pre><code>python3 -m latex_convert.cli scan input.docx \
+  --out artifacts/review/candidates.json \
+  --review-doc artifacts/review/candidates.docx \
+  --work-dir artifacts/review
+
+python3 -m latex_convert.cli decide \
+  artifacts/review/candidates.json \
+  -o artifacts/review/decisions.json
+
+python3 -m latex_convert.cli apply input.docx \
+  --decisions artifacts/review/decisions.json \
+  -o artifacts/review/converted.docx</code></pre>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 16px;">
+          <h3>给 Codex / OpenClaw / 其他 Agent 的调用提示</h3>
+          <p>
+            请使用项目中的 <code>word-latex-formula</code> skill，将输入 Word 文档转换为可编辑公式版 `.docx`。
+            参数包括：<code>input_path</code>、<code>output_path</code>、<code>work_dir</code>、<code>engine</code>、<code>mode</code>、是否启用 <code>ai_review</code>。
+            处理完成后保留候选、决策、应用报告和转换结果，必要时用 Word 或 LibreOffice 渲染检查。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings">
+      <div class="page">
+        <div class="section-head">
+          <h2>关键设置为什么这样做</h2>
+          <p class="lead">这些设置主要服务于两个目标：减少误转，并尽量避免 Word 打开保存造成的排版扰动。</p>
+        </div>
+
+        <div class="settings">
+          <aside class="score-box">
+            <h3>默认策略</h3>
+            <p>宁愿把可疑片段放入 review，也不把参考文献、英文变量名、URL、DOI 和特征编码误转为公式。</p>
+            <div class="chips">
+              <span class="chip">参考文献保护</span>
+              <span class="chip">同格式 run 合并</span>
+              <span class="chip">Word 优先</span>
+              <span class="chip">LibreOffice fallback</span>
+              <span class="chip">OMML 回填</span>
+            </div>
+          </aside>
+
+          <div class="grid-2">
+            <article class="card principle">
+              <h3>Word 授权弹框处理</h3>
+              <p>macOS 下尽量使用 Word 容器内临时目录完成打开与保存，减少访问 `/private/var/folders` 等临时目录时触发额外授权。</p>
+            </article>
+            <article class="card principle">
+              <h3>为什么不是直接生成 PDF</h3>
+              <p>PDF 只能用于检查视觉效果。真正输出必须是 `.docx` 中的 OMML，作者后续仍可在 Word 中编辑公式。</p>
+            </article>
+            <article class="card principle">
+              <h3>为什么保留占位符文档</h3>
+              <p>占位符能把候选公式与原文位置稳定绑定，方便人工复核，也方便 AI 决策后无损回填。</p>
+            </article>
+            <article class="card principle">
+              <h3>为什么支持分段流程</h3>
+              <p>学术文档的风险来自长公式、参考文献和混合语言文本。分段流程让每一步都有产物可检查。</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <div class="page">
+        <div class="section-head">
+          <h2>未来更新计划</h2>
+          <p class="lead">后续可以从“更好用”和“更学术”两个方向扩展。</p>
+        </div>
+
+        <div class="roadmap">
+          <article class="card">
+            <h3>更完整的图形化预览</h3>
+            <p>在现有快速 Web UI 基础上，增加逐页差异预览、候选定位高亮和转换前后对照。</p>
+          </article>
+          <article class="card">
+            <h3>互动式 Agent 架构</h3>
+            <p>让 Agent 主动解释高风险候选，并向用户询问少量关键判断。</p>
+          </article>
+          <article class="card">
+            <h3>OpenClaw 远程调用</h3>
+            <p>通过微信、飞书等入口提交文档，后台完成转换并返回结果。</p>
+          </article>
+          <article class="card">
+            <h3>更多学术功能</h3>
+            <p>扩展 auto reference、language review、术语统一、图表题注检查等能力。</p>
+          </article>
+          <article class="card">
+            <h3>公式语法增强</h3>
+            <p>继续提升长公式、分段公式、矩阵、条件表达式和跨 run 公式的识别质量。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="page">
+      <span>Word LaTeX Formula Skill · desktop presentation page</span>
+      <span>Designed for 1080p demo screens</span>
+    </div>
+  </footer>
+</body>
+</html>

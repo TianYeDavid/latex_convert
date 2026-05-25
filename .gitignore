@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.local
+.env.*.local
+!.env.example
+storage/
+artifacts/
+ref_skill_NL_Notice/
+latex_convert_release_*/
+latex_convert_distribution/
+apps/web/node_modules/
+apps/web/dist/
+*.log
+.DS_Store
